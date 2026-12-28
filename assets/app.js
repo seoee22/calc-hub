@@ -358,8 +358,10 @@
   function computeHousing() {
     var box = $('#res-housing');
     var months = Math.max(1, numOf('h-months') || 24);
-    var depRate = numOf('h-rate') / 100;
-    var jdep = numOf('h-jdep'), jloan = numOf('h-jloan'), jrate = numOf('h-jrate') / 100, jmaint = numOf('h-jmaint'), jmove = numOf('h-jmove');
+    var depRatePct = numOf('h-rate');
+    var depRate = depRatePct / 100;
+    var jratePct = numOf('h-jrate');
+    var jdep = numOf('h-jdep'), jloan = numOf('h-jloan'), jrate = jratePct / 100, jmaint = numOf('h-jmaint'), jmove = numOf('h-jmove');
     var wdep = numOf('h-wdep'), rent = numOf('h-rent'), wmaint = numOf('h-wmaint'), wmove = numOf('h-wmove');
     var creditRate = Number($('#h-credit').value) || 0;
     if (jdep <= 0 && rent <= 0) {
@@ -389,32 +391,32 @@
     }
     html += '<div class="res-lines">';
     html += line('전세 · 월 실질 주거비', won(jTotal), 'total');
-    html += line('전세대출 이자 (' + wonNum(jloan) + '원 × ' + (jrate * 100) + '%)', won(jInt), 'sub');
-    html += line('보증금 기회비용 (' + wonNum(own) + '원 × ' + (depRate * 100) + '%)', won(jOpp), 'sub');
+    html += line('전세대출 이자 (' + wonNum(jloan) + '원 × ' + jratePct + '%)', won(jInt), 'sub');
+    html += line('보증금 기회비용 (' + wonNum(own) + '원 × ' + depRatePct + '%)', won(jOpp), 'sub');
     html += line('월 관리비', won(jmaint), 'sub');
     html += line('이사·중개비 상각 (' + months + '개월)', won(jMoveM), 'sub');
     html += line('월세 · 월 실질 주거비', won(wTotal), 'total');
     html += line('월세', won(rent), 'sub');
-    html += line('보증금 기회비용 (' + wonNum(wdep) + '원 × ' + (depRate * 100) + '%)', won(wOpp), 'sub');
+    html += line('보증금 기회비용 (' + wonNum(wdep) + '원 × ' + depRatePct + '%)', won(wOpp), 'sub');
     html += line('월 관리비', won(wmaint), 'sub');
     html += line('이사·중개비 상각 (' + months + '개월)', won(wMoveM), 'sub');
-    html += line('월세 세액공제 (월 환산, 연 ' + won(creditAnnual) + ')', wonN(wCreditM), 'sub');
+    if (creditRate > 0) html += line('월세 세액공제 (월 환산, 연 ' + won(creditAnnual) + ')', wonN(wCreditM), 'sub');
     html += '<hr class="divider">';
     html += line(months + '개월 총 비용 차이', won(Math.abs(diff) * months) + (diff > 0 ? ' (전세 유리)' : diff < 0 ? ' (월세 유리)' : ''));
     if (conv !== null) html += line('전월세 전환율', conv.toFixed(2) + '%');
     html += '</div>';
 
     if (conv !== null) {
-      if (conv > jrate * 100) {
-        html += '<p class="res-note"><strong>전월세 전환율 ' + conv.toFixed(2) + '% &gt; 전세대출 금리 ' + (jrate * 100) + '%</strong> — 이 조건에서는 전세가 유리한 구조예요. 전환율은 연간 월세 ÷ (전세보증금 − 월세보증금)으로 계산해요.</p>';
+      if (conv > jratePct) {
+        html += '<p class="res-note"><strong>전월세 전환율 ' + conv.toFixed(2) + '% &gt; 전세대출 금리 ' + jratePct + '%</strong> — 이 조건에서는 전세가 유리한 구조예요. 전환율은 연간 월세 ÷ (전세보증금 − 월세보증금)으로 계산해요.</p>';
       } else {
-        html += '<p class="res-note"><strong>전월세 전환율 ' + conv.toFixed(2) + '% ≤ 전세대출 금리 ' + (jrate * 100) + '%</strong> — 이 조건에서는 월세 쪽이 유리할 수 있어요.</p>';
+        html += '<p class="res-note"><strong>전월세 전환율 ' + conv.toFixed(2) + '% ≤ 전세대출 금리 ' + jratePct + '%</strong> — 이 조건에서는 월세 쪽이 유리할 수 있어요.</p>';
       }
     } else if (jdep > 0 && wdep > 0) {
       html += '<p class="res-note">전세 보증금이 월세 보증금보다 커야 전월세 전환율을 계산할 수 있어요.</p>';
     }
     if (jloan > jdep) html += '<p class="res-note">전세대출이 보증금보다 커요. 입력값을 확인해 주세요.</p>';
-    html += '<p class="res-note">가정: 전세대출은 이자만 내는 만기일시상환, 자기자본은 예금 금리(' + (depRate * 100) + '%)로 운용했을 때의 기회비용으로 계산했어요. 월세 세액공제는 무주택 세대주·주택 요건 충족 시 <strong>2027년 1월 1일 이후 내는 월세부터 연 1,400만원 한도</strong> 기준이에요.</p>';
+    html += '<p class="res-note">가정: 전세대출은 이자만 내는 만기일시상환, 자기자본은 예금 금리(' + depRatePct + '%)로 운용했을 때의 기회비용으로 계산했어요. 월세 세액공제는 무주택 세대주·주택 요건 충족 시 <strong>2027년 1월 1일 이후 내는 월세부터 연 1,400만원 한도</strong> 기준이에요.</p>';
     box.innerHTML = html;
   }
 
